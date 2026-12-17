@@ -1,0 +1,27 @@
+{% load garage_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Pagination" class="d-flex justify-content-between align-items-center mt-3">
+  <span class="small text-muted">
+    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+  </span>
+  <ul class="pagination pagination-sm mb-0">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% url_replace page=page_obj.previous_page_number %}">&laquo; Previous</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+    {% endif %}
+    {% for n in page_obj.paginator.page_range %}
+      <li class="page-item {% if n == page_obj.number %}active{% endif %}">
+        <a class="page-link" href="?{% url_replace page=n %}">{{ n }}</a>
+      </li>
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% url_replace page=page_obj.next_page_number %}">Next &raquo;</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% elif page_obj.paginator.count %}
+  <p class="small text-muted mt-2 mb-0">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</p>
+{% endif %}

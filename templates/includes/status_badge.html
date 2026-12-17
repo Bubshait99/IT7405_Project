@@ -1,0 +1,1 @@
+<span class="badge rounded-pill text-bg-{{ job.status_colour }}">{{ job.status }}</span>{% if job.invoice %} <span class="badge rounded-pill {% if job.invoice.paid %}text-bg-success{% else %}text-bg-danger{% endif %}" title="Invoice {{ job.invoice.invoice_number }}"><i class="bi bi-receipt"></i> {% if job.invoice.paid %}Paid{% else %}Unpaid{% endif %}</span>{% endif %}

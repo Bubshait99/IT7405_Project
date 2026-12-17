@@ -1,0 +1,129 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GarageDesk{% endblock %} · GarageDesk</title>
+  {# Bootstrap 5 + icons are served from local static files so the app works offline #}
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/garagedesk.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+{% with url_name=request.resolver_match.url_name %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm d-print-none">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="{% url 'workshop:dashboard' %}">
+      <i class="bi bi-tools me-1"></i> GarageDesk
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link {% if url_name == 'dashboard' %}active{% endif %}" href="{% url 'workshop:dashboard' %}">
+            <i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'customer' in url_name %}active{% endif %}" href="{% url 'workshop:customer_list' %}">
+            <i class="bi bi-people"></i> Customers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'vehicle' in url_name %}active{% endif %}" href="{% url 'workshop:vehicle_list' %}">
+            <i class="bi bi-car-front"></i> Vehicles</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'job' in url_name %}active{% endif %}" href="{% url 'workshop:job_list' %}">
+            <i class="bi bi-clipboard-check"></i> Job cards</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'invoice' in url_name %}active{% endif %}" href="{% url 'workshop:invoice_list' %}">
+            <i class="bi bi-receipt"></i> Invoices</a>
+        </li>
+      </ul>
+      {# Quick plate search is available from every page #}
+      <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" action="{% url 'workshop:vehicle_list' %}" method="get">
+        <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Plate number"
+               aria-label="Search plate number">
+        <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
+      </form>
+      <a class="btn btn-sm btn-warning" href="{% url 'workshop:job_create' %}"><i class="bi bi-plus-lg"></i> New job card</a>
+      <a class="nav-link text-white-50 ms-lg-3" href="{% url 'admin:index' %}" title="Django admin"><i class="bi bi-gear"></i></a>
+    </div>
+  </div>
+</nav>
+{% endwith %}
+
+<main class="container py-4 flex-grow-1">
+  {# Breadcrumbs give a clear "you are here" on every page #}
+  <nav aria-label="breadcrumb" class="d-print-none">
+    <ol class="breadcrumb small mb-2">
+      <li class="breadcrumb-item"><a href="{% url 'workshop:dashboard' %}"><i class="bi bi-house"></i> Home</a></li>
+      {% block breadcrumbs %}{% endblock %}
+    </ol>
+  </nav>
+
+  {# Django messages framework -> Bootstrap alerts #}
+  {% if messages %}
+    <div class="d-print-none">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-1"></i>
+        {% elif message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-1"></i>
+        {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill me-1"></i>
+        {% else %}<i class="bi bi-info-circle-fill me-1"></i>{% endif %}
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-top bg-white py-3 mt-auto d-print-none">
+  <div class="container small text-muted d-flex justify-content-between">
+    <span>GarageDesk &middot; job card management for a small car workshop</span>
+    <span>Django + MongoDB + Bootstrap 5</span>
+  </div>
+</footer>
+
+{# One reusable delete-confirmation modal. Buttons fill it via data-* attributes. #}
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" class="modal-content" id="confirmDeleteForm">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-trash text-danger"></i> Confirm delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1">Are you sure you want to delete <strong id="confirmDeleteName"></strong>?</p>
+        <p class="text-muted small mb-0" id="confirmDeleteExtra"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+  // Fill the shared delete modal from the button that opened it.
+  document.getElementById('confirmDeleteModal').addEventListener('show.bs.modal', function (event) {
+    const btn = event.relatedTarget;
+    document.getElementById('confirmDeleteForm').action = btn.getAttribute('data-url');
+    document.getElementById('confirmDeleteName').textContent = btn.getAttribute('data-name');
+    document.getElementById('confirmDeleteExtra').textContent = btn.getAttribute('data-extra') || 'This cannot be undone.';
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

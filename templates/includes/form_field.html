@@ -1,0 +1,9 @@
+{# Renders one Django form field with Bootstrap styling and visible errors. #}
+<div class="{{ wrapper|default:'mb-3' }}">
+  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+  {{ field }}{# BootstrapMixin adds "is-invalid" to fields with errors #}
+  {% for error in field.errors %}
+    <div class="invalid-feedback d-block">{{ error }}</div>
+  {% endfor %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+</div>

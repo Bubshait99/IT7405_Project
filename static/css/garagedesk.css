@@ -1,0 +1,40 @@
+/* GarageDesk custom styles (on top of Bootstrap 5) */
+
+.stat-card { transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
+.stat-card .display-6 { font-weight: 600; }
+
+.table td, .table th { vertical-align: middle; }
+.table-hover tbody tr { cursor: default; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.empty-state { padding: 2.5rem 1rem; text-align: center; color: #6c757d; }
+.empty-state .bi { font-size: 2.5rem; display: block; margin-bottom: .5rem; }
+
+.plate {
+  font-family: "Courier New", monospace; font-weight: 700; letter-spacing: .05em;
+  border: 2px solid #212529; border-radius: .3rem; padding: .05rem .45rem; background: #fff;
+}
+
+.badge.text-bg-warning, .badge.text-bg-info { color: #212529 !important; }
+
+/* ---------- Invoice ---------- */
+.invoice-sheet { max-width: 210mm; margin: 0 auto; background: #fff; }
+.invoice-sheet .brand { font-size: 1.5rem; font-weight: 700; }
+.paid-stamp {
+  display: inline-block; border: 3px solid; border-radius: .4rem; padding: .2rem .8rem;
+  font-weight: 800; letter-spacing: .15em; transform: rotate(-6deg);
+}
+
+/* ---------- Print-friendly invoice ---------- */
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: #fff !important; }
+  main.container { max-width: none !important; padding: 0 !important; }
+  .invoice-sheet { box-shadow: none !important; border: none !important; max-width: none; }
+  .card { border: none !important; }
+  a { text-decoration: none; color: inherit; }
+  .table { font-size: 11pt; }
+  .table-light, .table-light th, .table-light td { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paid-stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
