@@ -134,6 +134,8 @@ class Command(BaseCommand):
             vehicles.append(v)
 
         # ---- job cards (reference a vehicle; embedded lines + invoice) -----
+        # Mechanic names come from the model (Ali Abdullah, Yusuf Jassim, Jobi,
+        # Jose Santos, Smokey Nagata), so the seed always matches the form choices.
         mechanics = JobCard.MECHANICS
         now = datetime.now().replace(second=0, microsecond=0)
         start = datetime(2025, 2, 1, 8, 0)

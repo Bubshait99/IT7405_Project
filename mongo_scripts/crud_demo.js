@@ -49,7 +49,7 @@ r = db.workshop_jobcard.insertOne({
   id: NumberInt(9001),
   job_number: 'JC-DEMO-0001',
   vehicle_id: NumberInt(9001),                 // reference -> workshop_vehicle.id
-  mechanic: 'Ali Abdulla',
+  mechanic: 'Ali Abdullah',
   reported_problem: 'AC not cooling',
   status: 'Open',
   opened_at: new Date(),
