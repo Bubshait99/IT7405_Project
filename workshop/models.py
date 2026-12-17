@@ -162,7 +162,7 @@ class JobCard(models.Model):
     }
 
     MECHANICS = [
-        'Ali Abdullah', 'Yusuf Jassim', 'Jobi', 'Jose Santos', 'Smokey Nagata',
+        'Ali Abdullah', 'Yusuf Jassim', 'Jobi Mathew', 'Jose Santos', 'Smokey Nagata',
     ]
     MECHANIC_CHOICES = [(m, m) for m in MECHANICS]
 
