@@ -1,0 +1,294 @@
+﻿
+==== CREATE: insertOne - a customer with an EMBEDDED address document ======
+{
+  acknowledged: true,
+  insertedId: ObjectId('6b2417bb9bccf5da987c692c')
+}
+
+==== CREATE: insertMany - two vehicles REFERENCING the customer (one-to-many) 
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('6b2417bb9bccf5da987c692d'),
+    '1': ObjectId('6b2417bb9bccf5da987c692e')
+  }
+}
+
+==== CREATE: insertOne - a job card with EMBEDDED parts/labour arrays ======
+{
+  acknowledged: true,
+  insertedId: ObjectId('6b2417bb9bccf5da987c692f')
+}
+
+==== READ: find with EQUALITY match - all Toyota vehicles ==================
+{
+  _id: ObjectId('6b2417b9e665f0902f6bc037'),
+  id: 105,
+  customer_id: 65,
+  plate_number: '372108',
+  make: 'Toyota',
+  model: 'Land Cruiser',
+  year: 2015,
+  mileage: 168160
+}
+{
+  _id: ObjectId('6b2417bae665f0902f6bc038'),
+  id: 106,
+  customer_id: 66,
+  plate_number: '114578',
+  make: 'Toyota',
+  model: 'Corolla',
+  year: 2020,
+  mileage: 96849
+}
+{
+  _id: ObjectId('6b2417bae665f0902f6bc040'),
+  id: 114,
+  customer_id: 74,
+  plate_number: '606654',
+  make: 'Toyota',
+  model: 'Camry',
+  year: 2013,
+  mileage: 232574
+}
+{
+  _id: ObjectId('6b2417bae665f0902f6bc041'),
+  id: 115,
+  customer_id: 75,
+  plate_number: '411800',
+  make: 'Toyota',
+  model: 'Corolla',
+  year: 2016,
+  mileage: 256163
+}
+{
+  _id: ObjectId('6b2417bae665f0902f6bc048'),
+  id: 122,
+  customer_id: 77,
+  plate_number: '746607',
+  make: 'Toyota',
+  model: 'Land Cruiser',
+  year: 2016,
+  mileage: 151749
+}
+{
+  _id: ObjectId('6b2417bae665f0902f6bc04b'),
+  id: 125,
+  customer_id: 75,
+  plate_number: '67813',
+  make: 'Toyota',
+  model: 'Camry',
+  year: 2025,
+  mileage: 18566
+}
+{
+  _id: ObjectId('6b2417bb9bccf5da987c692d'),
+  id: 9001,
+  customer_id: 9001,
+  plate_number: 'DEMO 1',
+  make: 'Toyota',
+  model: 'Prado',
+  year: 2019,
+  mileage: 84000
+}
+
+==== READ: find with FIELD SELECTION (projection) - names/phones only ======
+{
+  full_name: 'Ahmed Isa Al-Mahmood',
+  phone: '3749 7205'
+}
+{
+  full_name: 'Fatima Hasan Al-Sayed',
+  phone: '6568 2990'
+}
+{
+  full_name: 'Mohammed Jassim Bucheeri',
+  phone: '3194 8244'
+}
+{
+  full_name: 'Maryam Abdulla Al-Awadhi',
+  phone: '3770 2798'
+}
+{
+  full_name: 'Hussain Ali Al-Aradi',
+  phone: '3477 4606'
+}
+
+==== READ: equality on an EMBEDDED field with dot notation - customers in Riffa 
+{
+  full_name: 'Ahmed Isa Al-Mahmood',
+  address: {
+    area: 'Riffa',
+    block: '382',
+    road: '996'
+  }
+}
+{
+  full_name: 'Demo Customer Hasan',
+  address: {
+    area: 'Riffa',
+    block: '901',
+    road: '17'
+  }
+}
+
+==== READ: query inside an EMBEDDED ARRAY - jobs that used an oil filter ===
+{
+  job_number: 'JC-2025-0030',
+  status: 'Completed'
+}
+{
+  job_number: 'JC-2026-0024',
+  status: 'In Progress'
+}
+
+==== READ: comparison operators + sort - vehicles newer than 2022, newest first 
+{
+  plate_number: '616151',
+  make: 'Chevrolet',
+  model: 'Tahoe',
+  year: 2025
+}
+{
+  plate_number: '67813',
+  make: 'Toyota',
+  model: 'Camry',
+  year: 2025
+}
+{
+  plate_number: '784099',
+  make: 'Nissan',
+  model: 'Patrol',
+  year: 2025
+}
+{
+  plate_number: '349079',
+  make: 'Chevrolet',
+  model: 'Tahoe',
+  year: 2024
+}
+{
+  plate_number: '535048',
+  make: 'Nissan',
+  model: 'Sunny',
+  year: 2024
+}
+{
+  plate_number: '531759',
+  make: 'Hyundai',
+  model: 'Tucson',
+  year: 2023
+}
+
+==== READ: following a REFERENCE - the vehicles of customer 9001 ===========
+{
+  plate_number: 'DEMO 1',
+  make: 'Toyota'
+}
+{
+  plate_number: 'DEMO 2',
+  make: 'Nissan'
+}
+
+==== READ: aggregation - unpaid invoice total (embedded invoice document) ==
+{
+  _id: null,
+  invoices: 5,
+  outstanding_bhd: 228.91
+}
+
+==== UPDATE: updateOne - set new mileage on one vehicle ====================
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+==== UPDATE: updateOne with $push - add a part line to the embedded array ==
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+{
+  status: 'In Progress',
+  parts: [
+    {
+      line_id: 'demo0001',
+      name: 'AC refrigerant R134a',
+      qty: 1,
+      unit_price: 12
+    },
+    {
+      line_id: 'demo0003',
+      name: 'Cabin air filter',
+      qty: 1,
+      unit_price: 5.5
+    }
+  ]
+}
+
+==== UPDATE: updateMany - add 500 km to every vehicle of the demo customer =
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 2,
+  modifiedCount: 2,
+  upsertedCount: 0
+}
+{
+  plate_number: 'DEMO 1',
+  mileage: 87000
+}
+{
+  plate_number: 'DEMO 2',
+  mileage: 151500
+}
+
+==== REPLACE: replaceOne - replace the whole customer document =============
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+{
+  id: 9001,
+  full_name: 'Demo Customer Hasan Ali',
+  phone: '3999 0002',
+  email: '',
+  address: {
+    area: 'Isa Town',
+    block: '806',
+    road: '22'
+  },
+  created_at: ISODate('2026-12-17T17:11:23.403Z')
+}
+
+==== DELETE: deleteOne - remove one vehicle ================================
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+
+==== DELETE: deleteMany - remove all remaining demo documents (id >= 9000) =
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+
+==== Done - application data unchanged =====================================
+customers: 15, vehicles: 25, job cards: 60

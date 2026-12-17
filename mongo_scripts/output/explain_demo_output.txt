@@ -1,0 +1,192 @@
+﻿Collections: workshop_vehicle, workshop_customer, workshop_jobcard
+Documents  : vehicles=25, job cards=60
+
+
+########## QUERY 1: db.workshop_vehicle.find({plate_number: ...}) ##########
+plate searched: 411800
+dropping existing index workshop_vehicle.plate_number_1
+
+--- Query 1 BEFORE index ---
+winning plan        : COLLSCAN
+nReturned           : 1
+totalKeysExamined   : 0
+totalDocsExamined   : 25
+executionTimeMillis : 0
+rejectedPlans       : 0
+full winningPlan    :
+{
+  isCached: false,
+  stage: 'COLLSCAN',
+  filter: {
+    plate_number: {
+      '$eq': '411800'
+    }
+  },
+  nss: 'garagedesk_db.workshop_vehicle',
+  direction: 'forward'
+}
+
+createIndex: plate_number_1
+
+--- Query 1 AFTER index ---
+winning plan        : EXPRESS_IXSCAN(plate_number_1)
+nReturned           : 1
+totalKeysExamined   : 1
+totalDocsExamined   : 1
+executionTimeMillis : 0
+rejectedPlans       : 0
+full winningPlan    :
+{
+  isCached: false,
+  stage: 'EXPRESS_IXSCAN',
+  keyPattern: {
+    plate_number: 1
+  },
+  indexName: 'plate_number_1'
+}
+
+
+########## QUERY 2: db.workshop_jobcard.find({status: "In Progress"}).sort({opened_at: -1}) ##########
+dropping existing index workshop_jobcard.status_1_opened_at_-1
+
+--- Query 2 BEFORE index ---
+winning plan        : SORT <- COLLSCAN
+nReturned           : 5
+totalKeysExamined   : 0
+totalDocsExamined   : 60
+executionTimeMillis : 0
+rejectedPlans       : 0
+full winningPlan    :
+{
+  isCached: false,
+  stage: 'SORT',
+  sortPattern: {
+    opened_at: -1
+  },
+  memLimit: 104857600,
+  type: 'simple',
+  inputStage: {
+    stage: 'COLLSCAN',
+    filter: {
+      status: {
+        '$eq': 'In Progress'
+      }
+    },
+    nss: 'garagedesk_db.workshop_jobcard',
+    direction: 'forward'
+  }
+}
+
+createIndex: status_1_opened_at_-1
+
+--- Query 2 AFTER index ---
+winning plan        : FETCH <- IXSCAN(status_1_opened_at_-1)
+nReturned           : 5
+totalKeysExamined   : 5
+totalDocsExamined   : 5
+executionTimeMillis : 0
+rejectedPlans       : 0
+full winningPlan    :
+{
+  isCached: false,
+  stage: 'FETCH',
+  nss: 'garagedesk_db.workshop_jobcard',
+  inputStage: {
+    stage: 'IXSCAN',
+    nss: 'garagedesk_db.workshop_jobcard',
+    keyPattern: {
+      status: 1,
+      opened_at: -1
+    },
+    indexName: 'status_1_opened_at_-1',
+    isMultiKey: false,
+    multiKeyPaths: {
+      status: [],
+      opened_at: []
+    },
+    isUnique: false,
+    isSparse: false,
+    isPartial: false,
+    indexVersion: 2,
+    direction: 'forward',
+    indexBounds: {
+      status: [
+        '["In Progress", "In Progress"]'
+      ],
+      opened_at: [
+        '[MaxKey, MinKey]'
+      ]
+    }
+  }
+}
+
+Indexes now on workshop_vehicle:
+[
+  {
+    name: '_id_',
+    key: {
+      _id: 1
+    },
+    unique: false
+  },
+  {
+    name: '__primary_key__',
+    key: {
+      id: 1
+    },
+    unique: true
+  },
+  {
+    name: 'workshop_vehicle_customer_id_055e858f',
+    key: {
+      customer_id: 1
+    },
+    unique: false
+  },
+  {
+    name: 'plate_number_1',
+    key: {
+      plate_number: 1
+    },
+    unique: true
+  }
+]
+Indexes now on workshop_jobcard:
+[
+  {
+    name: '_id_',
+    key: {
+      _id: 1
+    },
+    unique: false
+  },
+  {
+    name: '__primary_key__',
+    key: {
+      id: 1
+    },
+    unique: true
+  },
+  {
+    name: 'job_number_1',
+    key: {
+      job_number: 1
+    },
+    unique: true
+  },
+  {
+    name: 'workshop_jobcard_vehicle_id_3211564c',
+    key: {
+      vehicle_id: 1
+    },
+    unique: false
+  },
+  {
+    name: 'status_1_opened_at_-1',
+    key: {
+      status: 1,
+      opened_at: -1
+    },
+    unique: false
+  }
+]
