@@ -1,23 +1,11 @@
-// =============================================================================
-// GarageDesk - index use and query diagnosis with explain("executionStats")
-// (IT7405, Task 2)
-//
-// Run with:   mongosh garagedesk_db mongo_scripts/explain_demo.js
-//
-// Both queries are ones the web application actually runs:
-//   Query 1 - "Search a vehicle by plate number"      (Vehicles page / navbar)
-//   Query 2 - "Job cards with status In Progress,
-//              newest first"                           (Job cards page filter)
-//
-// Each query is explained BEFORE and AFTER creating a supporting index.
-// The script can be re-run: it drops the indexes it is about to create.
-// =============================================================================
+// explain("executionStats") before and after adding an index, for two queries
+// the app runs: plate search, and the job list filtered by status.
+// Run: mongosh garagedesk_db mongo_scripts/explain_demo.js
+// Safe to re-run: it drops the indexes it is about to create.
 
 db = db.getSiblingDB('garagedesk_db');
 
-// --- helpers -----------------------------------------------------------------
 function stageList(plan) {
-  // Walks the winning plan tree and returns the stages, e.g. FETCH <- IXSCAN
   if (!plan) return [];
   if (plan.queryPlan) plan = plan.queryPlan;            // slot-based engine format
   let out = [plan.stage + (plan.indexName ? '(' + plan.indexName + ')' : '')];
@@ -40,8 +28,7 @@ function report(label, exp) {
 }
 
 function explainWarm(makeCursor) {
-  // Run the query once first so that timings are not distorted by a cold
-  // cache or a freshly built index, then explain it.
+  // Run once first so a cold cache or a just-built index doesn't skew the timing.
   makeCursor().toArray();
   return makeCursor().explain('executionStats');
 }
@@ -56,15 +43,11 @@ print('Collections: ' + db.getCollectionNames().filter(n => n.startsWith('worksh
 print('Documents  : vehicles=' + db.workshop_vehicle.countDocuments() +
       ', job cards=' + db.workshop_jobcard.countDocuments());
 
-// =============================================================================
-// QUERY 1 - find a vehicle by plate number (equality match)
-// =============================================================================
 print('\n\n########## QUERY 1: db.workshop_vehicle.find({plate_number: ...}) ##########');
 const plate = db.workshop_vehicle.find({}, { plate_number: 1 }).sort({ id: 1 }).skip(12).limit(1).next().plate_number;
 print('plate searched: ' + plate);
 
-// Django created a unique index on plate_number (unique=True on the model).
-// Drop it so we can see how the query behaves WITHOUT an index.
+// Django already created this index from unique=True; drop it to get a real "before".
 dropIndexesOn('workshop_vehicle', { plate_number: 1 });
 
 report('Query 1 BEFORE index',
@@ -76,9 +59,6 @@ print('\ncreateIndex: ' +
 report('Query 1 AFTER index',
   explainWarm(() => db.workshop_vehicle.find({ plate_number: plate })));
 
-// =============================================================================
-// QUERY 2 - job cards In Progress, newest first (equality + sort)
-// =============================================================================
 print('\n\n########## QUERY 2: db.workshop_jobcard.find({status: "In Progress"}).sort({opened_at: -1}) ##########');
 dropIndexesOn('workshop_jobcard', { status: 1, opened_at: -1 });
 

@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}GarageDesk{% endblock %} · GarageDesk</title>
-  {# Bootstrap 5 + icons are served from local static files so the app works offline #}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/garagedesk.css' %}">
@@ -45,7 +44,6 @@
             <i class="bi bi-receipt"></i> Invoices</a>
         </li>
       </ul>
-      {# Quick plate search is available from every page #}
       <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" action="{% url 'workshop:vehicle_list' %}" method="get">
         <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Plate number"
                aria-label="Search plate number">
@@ -59,7 +57,6 @@
 {% endwith %}
 
 <main class="container py-4">
-  {# Breadcrumbs give a clear "you are here" on every page #}
   <nav aria-label="breadcrumb" class="d-print-none">
     <ol class="breadcrumb small mb-2">
       <li class="breadcrumb-item"><a href="{% url 'workshop:dashboard' %}"><i class="bi bi-house"></i> Home</a></li>
@@ -67,7 +64,6 @@
     </ol>
   </nav>
 
-  {# Django messages framework -> Bootstrap alerts #}
   {% if messages %}
     <div class="d-print-none">
     {% for message in messages %}
@@ -86,7 +82,7 @@
   {% block content %}{% endblock %}
 </main>
 
-{# One reusable delete-confirmation modal. Buttons fill it via data-* attributes. #}
+{# Shared by every delete button; filled from the button's data-* attributes below. #}
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <form method="post" class="modal-content" id="confirmDeleteForm">
@@ -109,7 +105,6 @@
 
 <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 <script>
-  // Fill the shared delete modal from the button that opened it.
   document.getElementById('confirmDeleteModal').addEventListener('show.bs.modal', function (event) {
     const btn = event.relatedTarget;
     document.getElementById('confirmDeleteForm').action = btn.getAttribute('data-url');

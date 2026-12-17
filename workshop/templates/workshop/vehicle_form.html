@@ -22,7 +22,6 @@
           <div class="col-md-2 col-6">{% include 'includes/form_field.html' with field=form.year %}</div>
           <div class="col-md-2 col-6">{% include 'includes/form_field.html' with field=form.mileage %}</div>
         </div>
-        <p class="small text-muted">The vehicle stores a <em>reference</em> to its customer (customer_id), because one customer can own many vehicles.</p>
         <div class="d-flex justify-content-end gap-2">
           <a href="{% if vehicle %}{{ vehicle.get_absolute_url }}{% else %}{% url 'workshop:vehicle_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
           <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save vehicle</button>

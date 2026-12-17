@@ -1,11 +1,3 @@
-"""
-Views (the "V" in Django's Model-View-Template pattern).
-
-Each view reads/writes models (MongoDB documents through Djongo), then renders
-a template from templates/workshop/. Every page extends templates/base.html.
-Feedback is given with Django's messages framework (shown as Bootstrap alerts).
-"""
-
 from datetime import datetime
 
 from django.conf import settings
@@ -28,11 +20,7 @@ def _page(request, queryset):
     return Paginator(queryset, PAGE_SIZE).get_page(request.GET.get('page'))
 
 
-# ===========================================================================
-# Dashboard
-# ===========================================================================
 def dashboard(request):
-    # One count per status for the Bootstrap cards.
     status_cards = []
     for value, label in JobCard.STATUS_CHOICES:
         status_cards.append({
@@ -41,7 +29,7 @@ def dashboard(request):
             'count': JobCard.objects.filter(status=value).count(),
         })
 
-    # Native MongoDB queries on the embedded invoice document (dot notation).
+    # Raw Mongo queries: the ORM can't filter or sum inside the embedded invoice.
     ready_to_close = JobCard.objects.mongo_count_documents(
         {'status': JobCard.COMPLETED, 'invoice': None})
     unpaid = list(JobCard.objects.mongo_aggregate([
@@ -64,9 +52,6 @@ def dashboard(request):
     return render(request, 'workshop/dashboard.html', context)
 
 
-# ===========================================================================
-# Functionality 1: customers & vehicles
-# ===========================================================================
 def customer_list(request):
     q = request.GET.get('q', '').strip()
     customers = Customer.objects.all()
@@ -119,7 +104,7 @@ def customer_delete(request, pk):
         messages.error(request, f'"{customer}" has invoiced job cards and cannot be deleted '
                                 f'(invoices must be kept for VAT records).')
         return redirect(customer)
-    # Delete children first (explicit, so each step is a simple MongoDB delete).
+    # Children first, so each step is a plain delete on one collection.
     job_count = JobCard.objects.filter(vehicle__in=vehicle_ids).delete()[0] if vehicle_ids else 0
     Vehicle.objects.filter(id__in=vehicle_ids).delete()
     name = str(customer)
@@ -130,7 +115,6 @@ def customer_delete(request, pk):
 
 
 def vehicle_list(request):
-    """Search a vehicle by plate number (functionality 1)."""
     form = VehicleSearchForm(request.GET or None)
     q = ''
     vehicles = Vehicle.objects.prefetch_related('customer')
@@ -148,7 +132,6 @@ def vehicle_list(request):
 
 
 def vehicle_detail(request, pk):
-    """Vehicle page with its full service history (all job cards)."""
     vehicle = get_object_or_404(Vehicle, pk=pk)
     history = list(vehicle.job_cards.all())
     lifetime = sum(j.invoice['total'] for j in history if j.invoice)
@@ -199,9 +182,6 @@ def vehicle_delete(request, pk):
     return redirect(customer)
 
 
-# ===========================================================================
-# Functionality 2: job cards
-# ===========================================================================
 def job_list(request):
     status = request.GET.get('status', '')
     q = request.GET.get('q', '').strip()
@@ -229,7 +209,7 @@ def job_create(request):
     form = JobCardForm(request.POST or None, initial=initial)
     if request.method == 'POST':
         if form.is_valid():
-            job = form.save()  # job_number is generated in JobCard.save()
+            job = form.save()
             messages.success(request, f'Job card {job.job_number} was opened for {job.vehicle.plate_number}.')
             return redirect(job)
         messages.error(request, 'Please correct the errors below.')
@@ -286,11 +266,8 @@ def _render_job_with_errors(request, job, part_form=None, labour_form=None, stat
 
 
 def _push_line(job, array, line):
-    """Atomically append a line to an embedded array with MongoDB $push.
-
-    The filter includes the status, so the write is refused by MongoDB itself
-    if the job became Completed/Cancelled in the meantime.
-    """
+    # Filtering on status as well means the write is refused if the job was
+    # completed or cancelled in the meantime.
     result = JobCard.objects.mongo_update_one(
         {'id': job.pk, 'status': {'$nin': [JobCard.COMPLETED, JobCard.CANCELLED]}},
         {'$push': {array: line}},
@@ -340,7 +317,6 @@ def job_remove_line(request, pk, array, line_id):
     if job.is_locked:
         messages.error(request, f'Lines cannot be removed: {job.job_number} is {job.status}.')
         return redirect(job)
-    # $pull removes the matching element from the embedded array.
     result = JobCard.objects.mongo_update_one(
         {'id': job.pk, 'status': {'$nin': [JobCard.COMPLETED, JobCard.CANCELLED]}},
         {'$pull': {array: {'line_id': line_id}}},
@@ -367,9 +343,6 @@ def job_change_status(request, pk):
     return redirect(job)
 
 
-# ===========================================================================
-# Functionality 3: invoicing & closure
-# ===========================================================================
 @require_POST
 def job_close(request, pk):
     job = get_object_or_404(JobCard, pk=pk)
@@ -406,7 +379,6 @@ def invoice_list(request):
 
 
 def invoice_detail(request, pk):
-    """Printable invoice page."""
     job = get_object_or_404(JobCard, pk=pk)
     if not job.invoice:
         messages.warning(request, f'{job.job_number} has no invoice yet.')

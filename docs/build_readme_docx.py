@@ -1,11 +1,7 @@
-"""
-Build README.docx (Word) from README.md so both always say the same thing.
+"""Generate README.docx from README.md.
 
-    python docs/build_readme_docx.py
-
-Supports the small Markdown subset used in README.md: headings (#, ##, ###),
-paragraphs, **bold**, `inline code`, bullet lists (- ), numbered lists (1. ),
-fenced code blocks (```), and simple pipe tables.
+Only handles the Markdown README.md actually uses: headings, paragraphs, bold,
+italics, inline code, bullet/numbered lists, fenced code blocks and pipe tables.
 """
 
 import re
@@ -25,7 +21,6 @@ INLINE = re.compile(r'(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|https?://\S+)')
 
 
 def add_inline(paragraph, text):
-    """Add text with **bold**, *italic*, `code` and URLs to a paragraph."""
     for part in INLINE.split(text):
         if not part:
             continue

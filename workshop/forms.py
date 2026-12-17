@@ -1,16 +1,6 @@
-"""
-Django forms for GarageDesk.
-
-Why the embedded fields are handled by hand
--------------------------------------------
-Djongo 1.3.6 generates form fields for EmbeddedField/ArrayField that return
-model *instances*, while the same fields only save plain *dicts*. Left as-is
-this raises "Value ... must be an instance of <class 'dict'>" when saving in
-the admin or in a ModelForm. So every ModelForm here excludes the embedded
-fields and exposes ordinary form fields instead (area/block/road for the
-address, a small line form for parts/labour). The ``save()`` methods turn
-those values back into the dicts Djongo stores.
-"""
+# Djongo 1.3.6's form fields for EmbeddedField/ArrayField return model
+# instances, but saving only accepts dicts, so the ModelForms here leave those
+# fields out and build the dicts themselves.
 
 import uuid
 from datetime import datetime
@@ -22,13 +12,10 @@ from .models import Customer, Vehicle, JobCard, money
 
 
 def new_line_id():
-    """Short random id used to identify (and remove) an embedded line."""
     return uuid.uuid4().hex[:8]
 
 
 class BootstrapMixin:
-    """Adds Bootstrap 5 classes to every widget so templates stay simple."""
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
@@ -42,16 +29,13 @@ class BootstrapMixin:
 
     def full_clean(self):
         super().full_clean()
-        # Mark invalid fields so Bootstrap shows them with a red border.
         for name in self.errors:
             if name in self.fields:
                 widget = self.fields[name].widget
                 widget.attrs['class'] = widget.attrs.get('class', '') + ' is-invalid'
 
 
-# ---------------------------------------------------------------------------
-# Embedded-data helpers (shared by the web forms and the admin)
-# ---------------------------------------------------------------------------
+# Shared with the admin, which edits these as JSON.
 def _require_number(row, key, cast, minimum, index, label):
     try:
         value = cast(row[key])
@@ -63,7 +47,6 @@ def _require_number(row, key, cast, minimum, index, label):
 
 
 def clean_part_lines(rows):
-    """Validate a list of parts dicts and return complete, normalised dicts."""
     if rows in (None, ''):
         return []
     if not isinstance(rows, list):
@@ -87,7 +70,6 @@ def clean_part_lines(rows):
 
 
 def clean_labour_lines(rows):
-    """Validate a list of labour dicts and return complete, normalised dicts."""
     if rows in (None, ''):
         return []
     if not isinstance(rows, list):
@@ -122,7 +104,6 @@ def _parse_dt(value, field):
 
 
 def clean_invoice(data):
-    """Validate an invoice dict (admin JSON) and return a complete dict or None."""
     if data in (None, '', {}):
         return None
     if not isinstance(data, dict):
@@ -157,11 +138,7 @@ def clean_invoice(data):
     }
 
 
-# ---------------------------------------------------------------------------
-# Customer
-# ---------------------------------------------------------------------------
 class CustomerForm(BootstrapMixin, forms.ModelForm):
-    # Fields of the EMBEDDED address document.
     area = forms.CharField(max_length=60, required=False, label='Area',
                            help_text='e.g. Riffa, Isa Town, Muharraq')
     block = forms.CharField(max_length=10, required=False, label='Block')
@@ -202,7 +179,6 @@ class CustomerForm(BootstrapMixin, forms.ModelForm):
 
     def save(self, commit=True):
         customer = super().save(commit=False)
-        # Build the complete embedded address document.
         customer.address = {
             'area': self.cleaned_data.get('area', '').strip(),
             'block': self.cleaned_data.get('block', ''),
@@ -213,9 +189,6 @@ class CustomerForm(BootstrapMixin, forms.ModelForm):
         return customer
 
 
-# ---------------------------------------------------------------------------
-# Vehicle
-# ---------------------------------------------------------------------------
 class VehicleForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Vehicle
@@ -223,7 +196,7 @@ class VehicleForm(BootstrapMixin, forms.ModelForm):
         labels = {'plate_number': 'Plate number', 'mileage': 'Mileage (km)'}
 
     def clean_plate_number(self):
-        # Normalise so that "12345 " and "12345" are treated as the same plate.
+        # So "12345 " and "12345" can't be saved as two different plates.
         return ' '.join(self.cleaned_data['plate_number'].upper().split())
 
     def clean_year(self):
@@ -233,12 +206,7 @@ class VehicleForm(BootstrapMixin, forms.ModelForm):
         return year
 
 
-# ---------------------------------------------------------------------------
-# Job card
-# ---------------------------------------------------------------------------
 class JobCardForm(BootstrapMixin, forms.ModelForm):
-    """Open / edit a job card (header data only)."""
-
     class Meta:
         model = JobCard
         fields = ['vehicle', 'mechanic', 'reported_problem']
@@ -256,7 +224,6 @@ class JobCardForm(BootstrapMixin, forms.ModelForm):
 
 
 class StatusForm(forms.Form):
-    """Change status, limited to the transitions allowed from the current one."""
     status = forms.ChoiceField(choices=[])
 
     def __init__(self, *args, job=None, **kwargs):

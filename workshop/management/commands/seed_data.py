@@ -1,12 +1,6 @@
-"""
-python manage.py seed_data
+"""Replace the workshop data with a fixed set of demo customers, vehicles and job cards.
 
-Fills garagedesk_db with realistic demo data for a small Bahrain workshop:
-~15 customers, ~25 vehicles and ~60 job cards spread over all statuses,
-with embedded parts/labour lines and embedded invoices for closed jobs.
-
-Existing customers, vehicles and job cards are deleted first (user accounts
-are kept). The random generator is seeded, so every run gives the same data.
+Uses a seeded random generator so every run produces the same data.
 """
 
 import random
@@ -78,7 +72,7 @@ JOB_TEMPLATES = [
 
 LABOUR_RATE = 12.000  # BHD per hour
 
-# Status mix for the 14 most recent (still active) job cards.
+# Fixed rather than random so every status shows up on the dashboard.
 RECENT_STATUSES = [
     JobCard.OPEN, JobCard.IN_PROGRESS, JobCard.WAITING_PARTS, JobCard.IN_PROGRESS,
     JobCard.COMPLETED, JobCard.OPEN, JobCard.IN_PROGRESS, JobCard.WAITING_PARTS,
@@ -101,7 +95,6 @@ class Command(BaseCommand):
         Vehicle.objects.all().delete()
         Customer.objects.all().delete()
 
-        # ---- customers (with embedded address) -----------------------------
         customers = []
         base_day = datetime(2025, 1, 5, 9, 0)
         for i, (name, area) in enumerate(CUSTOMERS):
@@ -117,7 +110,6 @@ class Command(BaseCommand):
             c.save()
             customers.append(c)
 
-        # ---- vehicles (reference a customer) -------------------------------
         vehicles = []
         plates = set()
         owners = customers + rnd.sample(customers, 10)  # 25 vehicles, some customers own 2
@@ -133,9 +125,6 @@ class Command(BaseCommand):
             v.save()
             vehicles.append(v)
 
-        # ---- job cards (reference a vehicle; embedded lines + invoice) -----
-        # Mechanic names come from the model (Ali Abdullah, Yusuf Jassim, Jobi,
-        # Jose Santos, Smokey Nagata), so the seed always matches the form choices.
         mechanics = JobCard.MECHANICS
         now = datetime.now().replace(second=0, microsecond=0)
         start = datetime(2025, 2, 1, 8, 0)
@@ -148,7 +137,6 @@ class Command(BaseCommand):
                                     second=0, microsecond=0)
             problem, parts, labour = rnd.choice(JOB_TEMPLATES)
             age_days = (now - opened).days
-            # Older jobs are finished; the most recent ones are still active.
             if n >= total_jobs - 14:
                 status = RECENT_STATUSES[n - (total_jobs - 14)]
             else:
@@ -157,7 +145,6 @@ class Command(BaseCommand):
             job = JobCard(vehicle=rnd.choice(vehicles), mechanic=rnd.choice(mechanics),
                           reported_problem=problem, status=status, opened_at=opened)
 
-            # Lines: none yet for Open jobs; partial for cancelled ones.
             if status != JobCard.OPEN:
                 job.parts = [{'line_id': new_line_id(), 'name': name,
                               'qty': 4 if name.startswith('Tyre') else rnd.choice([1, 1, 1, 2]),
@@ -170,13 +157,12 @@ class Command(BaseCommand):
                     job.parts = []
                     job.labour = [{'line_id': new_line_id(), 'description': 'Diagnosis (customer declined repair)',
                                    'hours': 0.5, 'rate': LABOUR_RATE}]
-            job.save()  # generates JC-<year>-#### in date order
+            job.save()  # saved in date order so job numbers follow opening dates
 
-            # Close completed jobs, except the newest few which stay "ready to close".
+            # The newest completed jobs are left open so some are "ready to close".
             if status == JobCard.COMPLETED and n < total_jobs - 14:
                 issued = opened + timedelta(days=rnd.randint(0, 3), hours=rnd.randint(1, 5))
                 issued = min(issued, now)
-                # Older invoices are settled; the latest ones are mostly still unpaid.
                 paid = n < total_jobs - 22 or rnd.random() < 0.3
                 job.invoice = job.build_invoice(issued_at=issued, paid=paid)
                 if paid:

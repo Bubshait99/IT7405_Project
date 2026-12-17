@@ -1,36 +1,25 @@
-// =============================================================================
-// GarageDesk - MongoDB CRUD demonstration (IT7405, Task 2)
+// CRUD examples against the app's collections.
+// Run: mongosh garagedesk_db mongo_scripts/crud_demo.js
 //
-// Run with:   mongosh garagedesk_db mongo_scripts/crud_demo.js
-//
-// Uses the real collections created by Django/Djongo:
-//   workshop_customer, workshop_vehicle, workshop_jobcard
-//
-// Demo documents use ids >= 9000 so they never clash with the integer ids
-// Django generates, and the last step deletes them all again, so the
-// application data is left unchanged.
-// =============================================================================
+// Demo documents use ids >= 9000 so they can't clash with ids Django assigns,
+// and they are all deleted at the end, leaving the app data as it was.
 
 db = db.getSiblingDB('garagedesk_db');
 
 function title(t) { print('\n==== ' + t + ' ' + '='.repeat(Math.max(0, 70 - t.length))); }
 
-// Make the script safe to re-run: remove leftovers from a previous run.
+// Clear leftovers in case a previous run stopped half way.
 db.workshop_customer.deleteMany({ id: { $gte: 9000 } });
 db.workshop_vehicle.deleteMany({ id: { $gte: 9000 } });
 db.workshop_jobcard.deleteMany({ id: { $gte: 9000 } });
 
-// -----------------------------------------------------------------------------
-// CREATE
-// -----------------------------------------------------------------------------
 title('CREATE: insertOne - a customer with an EMBEDDED address document');
-// Data types: id (Int32), strings, address (embedded document), created_at (Date)
 let r = db.workshop_customer.insertOne({
   id: NumberInt(9001),
   full_name: 'Demo Customer Hasan',
   phone: '3999 0001',
   email: 'hasan.demo@example.com',
-  address: { area: 'Riffa', block: '901', road: '17' },   // one-to-one, embedded
+  address: { area: 'Riffa', block: '901', road: '17' },
   created_at: new Date()
 });
 printjson(r);
@@ -48,30 +37,26 @@ title('CREATE: insertOne - a job card with EMBEDDED parts/labour arrays');
 r = db.workshop_jobcard.insertOne({
   id: NumberInt(9001),
   job_number: 'JC-DEMO-0001',
-  vehicle_id: NumberInt(9001),                 // reference -> workshop_vehicle.id
+  vehicle_id: NumberInt(9001),
   mechanic: 'Ali Abdullah',
   reported_problem: 'AC not cooling',
   status: 'Open',
   opened_at: new Date(),
   closed_at: null,
-  parts: [                                     // array of embedded documents
+  parts: [
     { line_id: 'demo0001', name: 'AC refrigerant R134a', qty: NumberInt(1), unit_price: 12.0 }
   ],
   labour: [
     { line_id: 'demo0002', description: 'AC leak test and regas', hours: 1.5, rate: 12.0 }
   ],
-  invoice: null                                // embedded document, null until closed
+  invoice: null
 });
 printjson(r);
 
-// -----------------------------------------------------------------------------
-// READ
-// -----------------------------------------------------------------------------
 title('READ: find with EQUALITY match - all Toyota vehicles');
 db.workshop_vehicle.find({ make: 'Toyota' }).forEach(printjson);
 
 title('READ: find with FIELD SELECTION (projection) - names/phones only');
-// 1 = include the field, _id: 0 = hide the ObjectId
 db.workshop_customer.find({}, { _id: 0, full_name: 1, phone: 1 }).limit(5).forEach(printjson);
 
 title('READ: equality on an EMBEDDED field with dot notation - customers in Riffa');
@@ -94,9 +79,6 @@ db.workshop_jobcard.aggregate([
   { $group: { _id: null, invoices: { $sum: 1 }, outstanding_bhd: { $sum: '$invoice.total' } } }
 ]).forEach(printjson);
 
-// -----------------------------------------------------------------------------
-// UPDATE
-// -----------------------------------------------------------------------------
 title('UPDATE: updateOne - set new mileage on one vehicle');
 r = db.workshop_vehicle.updateOne({ plate_number: 'DEMO 1' }, { $set: { mileage: NumberInt(86500) } });
 printjson(r);
@@ -115,11 +97,7 @@ r = db.workshop_vehicle.updateMany({ customer_id: 9001 }, { $inc: { mileage: 500
 printjson(r);
 db.workshop_vehicle.find({ customer_id: 9001 }, { _id: 0, plate_number: 1, mileage: 1 }).forEach(printjson);
 
-// -----------------------------------------------------------------------------
-// REPLACE
-// -----------------------------------------------------------------------------
 title('REPLACE: replaceOne - replace the whole customer document');
-// Every field except _id is replaced; fields not given are removed.
 r = db.workshop_customer.replaceOne(
   { id: 9001 },
   { id: NumberInt(9001), full_name: 'Demo Customer Hasan Ali', phone: '3999 0002', email: '',
@@ -128,9 +106,6 @@ r = db.workshop_customer.replaceOne(
 printjson(r);
 printjson(db.workshop_customer.findOne({ id: 9001 }, { _id: 0 }));
 
-// -----------------------------------------------------------------------------
-// DELETE
-// -----------------------------------------------------------------------------
 title('DELETE: deleteOne - remove one vehicle');
 r = db.workshop_vehicle.deleteOne({ plate_number: 'DEMO 2' });
 printjson(r);

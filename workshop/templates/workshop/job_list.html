@@ -9,7 +9,6 @@
   <a href="{% url 'workshop:job_create' %}" class="btn btn-primary"><i class="bi bi-clipboard-plus"></i> Open job card</a>
 </div>
 
-{# Status filter as Bootstrap nav pills #}
 <ul class="nav nav-pills mb-3 flex-wrap gap-1">
   <li class="nav-item"><a class="nav-link {% if not status %}active{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">All</a></li>
   {% for s in statuses %}

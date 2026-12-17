@@ -1,5 +1,3 @@
-/* GarageDesk custom styles (on top of Bootstrap 5) */
-
 .stat-card { transition: transform .15s ease, box-shadow .15s ease; }
 .stat-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
 .stat-card .display-6 { font-weight: 600; }
@@ -18,7 +16,6 @@
 
 .badge.text-bg-warning, .badge.text-bg-info { color: #212529 !important; }
 
-/* ---------- Invoice ---------- */
 .invoice-sheet { max-width: 210mm; margin: 0 auto; background: #fff; }
 .invoice-sheet .brand { font-size: 1.5rem; font-weight: 700; }
 .paid-stamp {
@@ -26,7 +23,6 @@
   font-weight: 800; letter-spacing: .15em; transform: rotate(-6deg);
 }
 
-/* ---------- Print-friendly invoice ---------- */
 @media print {
   @page { size: A4; margin: 15mm; }
   body { background: #fff !important; }
