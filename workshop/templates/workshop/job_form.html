@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumbs %}
+  <li class="breadcrumb-item"><a href="{% url 'workshop:job_list' %}">Job cards</a></li>
+  {% if job %}<li class="breadcrumb-item"><a href="{{ job.get_absolute_url }}">{{ job.job_number }}</a></li>{% endif %}
+  <li class="breadcrumb-item active" aria-current="page">{% if job %}Edit{% else %}Open{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <h1 class="h4 mb-0">{{ title }}</h1>
+        {% if not job %}<div class="small text-muted">A job number (JC-{% now "Y" %}-####) is generated automatically when you save.</div>{% endif %}
+      </div>
+      <form method="post" novalidate class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row">
+          <div class="col-md-7">{% include 'includes/form_field.html' with field=form.vehicle %}</div>
+          <div class="col-md-5">{% include 'includes/form_field.html' with field=form.mechanic %}</div>
+          <div class="col-12">{% include 'includes/form_field.html' with field=form.reported_problem %}</div>
+        </div>
+        <p class="small text-muted mb-3">Vehicle not listed? <a href="{% url 'workshop:vehicle_create' %}">Register the vehicle first</a>.</p>
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{% if job %}{{ job.get_absolute_url }}{% else %}{% url 'workshop:job_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {% if job %}Save changes{% else %}Open job card{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

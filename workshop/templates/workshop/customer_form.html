@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumbs %}
+  <li class="breadcrumb-item"><a href="{% url 'workshop:customer_list' %}">Customers</a></li>
+  {% if customer %}<li class="breadcrumb-item"><a href="{{ customer.get_absolute_url }}">{{ customer.full_name }}</a></li>{% endif %}
+  <li class="breadcrumb-item active" aria-current="page">{% if customer %}Edit{% else %}Add{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><h1 class="h4 mb-0">{{ title }}</h1></div>
+      <form method="post" novalidate class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row">
+          <div class="col-12">{% include 'includes/form_field.html' with field=form.full_name %}</div>
+          <div class="col-md-6">{% include 'includes/form_field.html' with field=form.phone %}</div>
+          <div class="col-md-6">{% include 'includes/form_field.html' with field=form.email %}</div>
+        </div>
+        <fieldset class="border rounded p-3 mb-3">
+          <legend class="float-none w-auto px-2 fs-6 mb-0">Address <span class="text-muted small">(stored as an embedded document)</span></legend>
+          <div class="row">
+            <div class="col-md-6">{% include 'includes/form_field.html' with field=form.area %}</div>
+            <div class="col-md-3 col-6">{% include 'includes/form_field.html' with field=form.block %}</div>
+            <div class="col-md-3 col-6">{% include 'includes/form_field.html' with field=form.road %}</div>
+          </div>
+        </fieldset>
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{% if customer %}{{ customer.get_absolute_url }}{% else %}{% url 'workshop:customer_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

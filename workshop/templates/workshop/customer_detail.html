@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block breadcrumbs %}
+  <li class="breadcrumb-item"><a href="{% url 'workshop:customer_list' %}">Customers</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ customer.full_name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-person-circle"></i> {{ customer.full_name }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'workshop:customer_update' customer.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+            data-url="{% url 'workshop:customer_delete' customer.pk %}" data-name="{{ customer.full_name }}"
+            data-extra="{{ vehicles|length }} vehicle(s) and their job cards will also be deleted.">
+      <i class="bi bi-trash"></i> Delete</button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><h2 class="h6 mb-0">Contact details</h2></div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item"><i class="bi bi-telephone text-muted me-2"></i>{{ customer.phone }}</li>
+        <li class="list-group-item"><i class="bi bi-envelope text-muted me-2"></i>{{ customer.email|default:"No email" }}</li>
+        <li class="list-group-item"><i class="bi bi-geo-alt text-muted me-2"></i>{{ customer.address_display|default:"No address" }}</li>
+        <li class="list-group-item small text-muted"><i class="bi bi-calendar me-2"></i>Customer since {{ customer.created_at|date:"d M Y" }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0"><i class="bi bi-car-front"></i> Vehicles ({{ vehicles|length }})</h2>
+        <a href="{% url 'workshop:vehicle_create' %}?customer={{ customer.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add vehicle</a>
+      </div>
+      {% if vehicles %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light"><tr><th>Plate</th><th>Vehicle</th><th class="num">Mileage</th><th></th></tr></thead>
+          <tbody>
+          {% for v in vehicles %}
+            <tr>
+              <td><a href="{{ v.get_absolute_url }}" class="plate text-decoration-none text-body">{{ v.plate_number }}</a></td>
+              <td>{{ v.year }} {{ v.make }} {{ v.model }}</td>
+              <td class="num">{{ v.mileage }} km</td>
+              <td class="text-end"><a href="{% url 'workshop:job_create' %}?vehicle={{ v.pk }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-clipboard-plus"></i> Open job</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-car-front"></i>This customer has no vehicles yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><h2 class="h6 mb-0"><i class="bi bi-clock-history"></i> Latest job cards</h2></div>
+      {% if jobs %}
+      <ul class="list-group list-group-flush">
+        {% for job in jobs %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><a href="{{ job.get_absolute_url }}" class="fw-semibold">{{ job.job_number }}</a>
+            <span class="plate small ms-1">{{ job.vehicle.plate_number }}</span>
+            <span class="small text-muted ms-1">{{ job.reported_problem|truncatechars:50 }}</span></span>
+          {% include 'includes/status_badge.html' %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-clipboard"></i>No job cards for this customer yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

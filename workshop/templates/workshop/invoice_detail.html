@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load garage_tags %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block breadcrumbs %}
+  <li class="breadcrumb-item"><a href="{% url 'workshop:invoice_list' %}">Invoices</a></li>
+  <li class="breadcrumb-item"><a href="{{ job.get_absolute_url }}">{{ job.job_number }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ invoice.invoice_number }}</li>
+{% endblock %}
+
+{% block content %}
+{# Toolbar: hidden when printing #}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 d-print-none">
+  <a href="{{ job.get_absolute_url }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to job card</a>
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'workshop:invoice_toggle_paid' job.pk %}">
+      {% csrf_token %}
+      {% if invoice.paid %}
+        <button class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Mark as unpaid</button>
+      {% else %}
+        <button class="btn btn-success"><i class="bi bi-cash-coin"></i> Mark as paid</button>
+      {% endif %}
+    </form>
+    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+  </div>
+</div>
+
+<div class="card shadow-sm invoice-sheet">
+  <div class="card-body p-4 p-md-5">
+    <div class="row mb-4">
+      <div class="col-7">
+        <div class="brand"><i class="bi bi-tools"></i> {{ settings_workshop.name }}</div>
+        <div class="small text-muted">{{ settings_workshop.address }}<br>Tel {{ settings_workshop.phone }} · VAT reg. {{ settings_workshop.vat_no }}</div>
+      </div>
+      <div class="col-5 text-end">
+        <h1 class="h3 mb-1">TAX INVOICE</h1>
+        <div><strong>{{ invoice.invoice_number }}</strong></div>
+        <div class="small">Issued {{ invoice.issued_at|date:"d M Y, H:i" }}</div>
+        <div class="mt-2">
+          {% if invoice.paid %}
+            <span class="paid-stamp text-success border-success">PAID</span>
+            {% if invoice.paid_at %}<div class="small text-muted mt-1">on {{ invoice.paid_at|date:"d M Y" }}</div>{% endif %}
+          {% else %}
+            <span class="paid-stamp text-danger border-danger">UNPAID</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4 small">
+      <div class="col-6">
+        <div class="text-muted text-uppercase fw-semibold">Bill to</div>
+        <div class="fw-semibold">{{ job.vehicle.customer.full_name }}</div>
+        <div>{{ job.vehicle.customer.address_display }}</div>
+        <div>{{ job.vehicle.customer.phone }}{% if job.vehicle.customer.email %} · {{ job.vehicle.customer.email }}{% endif %}</div>
+      </div>
+      <div class="col-6 text-end">
+        <div class="text-muted text-uppercase fw-semibold">Vehicle / job</div>
+        <div><span class="plate">{{ job.vehicle.plate_number }}</span> {{ job.vehicle.year }} {{ job.vehicle.make }} {{ job.vehicle.model }}</div>
+        <div>Job card {{ job.job_number }} · Mechanic {{ job.mechanic }}</div>
+        <div>Opened {{ job.opened_at|date:"d M Y" }}</div>
+      </div>
+    </div>
+
+    <table class="table table-sm">
+      <thead class="table-light"><tr><th>Description</th><th class="num">Qty / hrs</th><th class="num">Unit (BHD)</th><th class="num">Amount (BHD)</th></tr></thead>
+      <tbody>
+      {% for p in job.parts_lines %}
+        <tr><td>Part: {{ p.name }}</td><td class="num">{{ p.qty }}</td><td class="num">{{ p.unit_price|bhd }}</td><td class="num">{{ p.line_total|bhd }}</td></tr>
+      {% endfor %}
+      {% for l in job.labour_lines %}
+        <tr><td>Labour: {{ l.description }}</td><td class="num">{{ l.hours }}</td><td class="num">{{ l.rate|bhd }}</td><td class="num">{{ l.line_total|bhd }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+      <div class="col-sm-7 col-md-5">
+        <table class="table table-sm mb-0">
+          <tr><td>Parts</td><td class="num">{{ invoice.parts_total|bhd }}</td></tr>
+          <tr><td>Labour</td><td class="num">{{ invoice.labour_total|bhd }}</td></tr>
+          <tr class="fw-semibold"><td>Subtotal</td><td class="num">{{ invoice.subtotal|bhd }}</td></tr>
+          <tr><td>VAT {{ invoice.vat_rate|percent }}</td><td class="num">{{ invoice.vat_amount|bhd }}</td></tr>
+          <tr class="table-light fw-bold fs-5"><td>Total BHD</td><td class="num">{{ invoice.total|bhd }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <p class="small text-muted mt-4 mb-0">Thank you for choosing {{ settings_workshop.name }}. Parts carry the manufacturer's warranty; labour is guaranteed for 30 days.</p>
+  </div>
+</div>
+{% endblock %}

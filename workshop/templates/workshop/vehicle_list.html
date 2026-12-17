@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Vehicles{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active" aria-current="page">Vehicles</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-car-front"></i> Vehicles</h1>
+  <a href="{% url 'workshop:vehicle_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add vehicle</a>
+</div>
+
+{# Search a vehicle by plate number. An exact match opens the vehicle page directly. #}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-8 col-md-5">
+        <label class="form-label" for="{{ form.q.id_for_label }}">Search by plate number</label>
+        {{ form.q }}
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> Find vehicle</button>
+        {% if q %}<a href="{% url 'workshop:vehicle_list' %}" class="btn btn-link">Clear</a>{% endif %}
+      </div>
+      <div class="col-12 form-text">Type the full plate to open it directly, or part of it to list matches.</div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Plate</th><th>Make / model</th><th>Year</th><th class="num">Mileage</th><th>Owner</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for v in page_obj %}
+        <tr>
+          <td><a href="{{ v.get_absolute_url }}" class="plate text-decoration-none text-body">{{ v.plate_number }}</a></td>
+          <td>{{ v.make }} {{ v.model }}</td>
+          <td>{{ v.year }}</td>
+          <td class="num">{{ v.mileage }} km</td>
+          <td><a href="{{ v.customer.get_absolute_url }}">{{ v.customer.full_name }}</a></td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'workshop:job_create' %}?vehicle={{ v.pk }}" class="btn btn-sm btn-outline-primary" title="Open job card"><i class="bi bi-clipboard-plus"></i></a>
+            <a href="{% url 'workshop:vehicle_update' v.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      {% if q %}No vehicle with a plate matching “{{ q }}”.{% else %}No vehicles registered yet.{% endif %}
+      <div class="mt-2"><a href="{% url 'workshop:vehicle_create' %}" class="btn btn-sm btn-primary">Register a vehicle</a></div>
+    </div>
+  {% endif %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

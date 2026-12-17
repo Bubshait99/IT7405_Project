@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Customers{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active" aria-current="page">Customers</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-people"></i> Customers</h1>
+  <a href="{% url 'workshop:customer_create' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add customer</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-8 col-md-6">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or phone…" aria-label="Search customers">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Search</button>
+    {% if q %}<a href="{% url 'workshop:customer_list' %}" class="btn btn-link">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for c in page_obj %}
+        <tr>
+          <td><a href="{{ c.get_absolute_url }}" class="fw-semibold">{{ c.full_name }}</a></td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.email|default:"—" }}</td>
+          <td class="small">{{ c.address_display|default:"—" }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'workshop:customer_update' c.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                    data-url="{% url 'workshop:customer_delete' c.pk %}" data-name="{{ c.full_name }}"
+                    data-extra="Their vehicles and job cards will also be deleted. Customers with invoices cannot be deleted.">
+              <i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-person-x"></i>
+      {% if q %}No customers match “{{ q }}”.{% else %}No customers yet.{% endif %}
+      <div class="mt-2"><a href="{% url 'workshop:customer_create' %}" class="btn btn-sm btn-primary">Add a customer</a></div>
+    </div>
+  {% endif %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

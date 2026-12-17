@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load garage_tags %}
+{% block title %}Invoices{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active" aria-current="page">Invoices</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-receipt"></i> Invoices</h1>
+  <div class="btn-group" role="group" aria-label="Filter invoices">
+    <a href="?" class="btn btn-outline-secondary {% if not paid %}active{% endif %}">All</a>
+    <a href="?paid=no" class="btn btn-outline-danger {% if paid == 'no' %}active{% endif %}">Unpaid</a>
+    <a href="?paid=yes" class="btn btn-outline-success {% if paid == 'yes' %}active{% endif %}">Paid</a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Invoice</th><th>Issued</th><th>Job</th><th>Customer</th><th class="num">Total (BHD)</th><th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for job in page_obj %}
+        <tr>
+          <td><a href="{% url 'workshop:invoice_detail' job.pk %}" class="fw-semibold">{{ job.invoice.invoice_number }}</a></td>
+          <td class="small">{{ job.invoice.issued_at|date:"d M Y" }}</td>
+          <td><a href="{{ job.get_absolute_url }}">{{ job.job_number }}</a> <span class="plate small">{{ job.vehicle.plate_number }}</span></td>
+          <td>{{ job.vehicle.customer.full_name }}</td>
+          <td class="num">{{ job.invoice.total|bhd }}</td>
+          <td>{% if job.invoice.paid %}<span class="badge text-bg-success">Paid</span>{% else %}<span class="badge text-bg-danger">Unpaid</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <form method="post" action="{% url 'workshop:invoice_toggle_paid' job.pk %}" class="d-inline">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="btn btn-sm {% if job.invoice.paid %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                {% if job.invoice.paid %}Mark unpaid{% else %}<i class="bi bi-cash"></i> Mark paid{% endif %}</button>
+            </form>
+            <a href="{% url 'workshop:invoice_detail' job.pk %}" class="btn btn-sm btn-outline-primary" title="Print"><i class="bi bi-printer"></i></a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot class="table-light"><tr><th colspan="4" class="text-end">Total of listed invoices</th><th class="num">{{ total_amount|bhd }}</th><th colspan="2"></th></tr></tfoot>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><i class="bi bi-receipt-cutoff"></i>No invoices{% if paid == 'no' %} are unpaid{% elif paid == 'yes' %} are paid yet{% else %} yet. Close a completed job card to generate one{% endif %}.</div>
+  {% endif %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}
