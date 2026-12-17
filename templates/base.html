@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{% static 'css/garagedesk.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+<body class="bg-body-tertiary">
 
 {% with url_name=request.resolver_match.url_name %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm d-print-none">
@@ -58,7 +58,7 @@
 </nav>
 {% endwith %}
 
-<main class="container py-4 flex-grow-1">
+<main class="container py-4">
   {# Breadcrumbs give a clear "you are here" on every page #}
   <nav aria-label="breadcrumb" class="d-print-none">
     <ol class="breadcrumb small mb-2">
@@ -85,13 +85,6 @@
 
   {% block content %}{% endblock %}
 </main>
-
-<footer class="border-top bg-white py-3 mt-auto d-print-none">
-  <div class="container small text-muted d-flex justify-content-between">
-    <span>GarageDesk &middot; job card management for a small car workshop</span>
-    <span>Django + MongoDB + Bootstrap 5</span>
-  </div>
-</footer>
 
 {# One reusable delete-confirmation modal. Buttons fill it via data-* attributes. #}
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
