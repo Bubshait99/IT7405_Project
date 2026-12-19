@@ -1,14 +1,7 @@
-// CRUD examples against the app's collections.
-// Run: mongosh garagedesk_db mongo_scripts/crud_demo.js
-//
-// Demo documents use ids >= 9000 so they can't clash with ids Django assigns,
-// and they are all deleted at the end, leaving the app data as it was.
-
 db = db.getSiblingDB('garagedesk_db');
 
 function title(t) { print('\n==== ' + t + ' ' + '='.repeat(Math.max(0, 70 - t.length))); }
 
-// Clear leftovers in case a previous run stopped half way.
 db.workshop_customer.deleteMany({ id: { $gte: 9000 } });
 db.workshop_vehicle.deleteMany({ id: { $gte: 9000 } });
 db.workshop_jobcard.deleteMany({ id: { $gte: 9000 } });

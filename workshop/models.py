@@ -1,18 +1,3 @@
-"""Models for GarageDesk, stored in MongoDB through Djongo.
-
-Embedding vs referencing:
-- Address, parts, labour and the invoice belong to a single parent, are always
-  read with it and never queried alone, so they are embedded. Adding a part or
-  closing a job is then one atomic write on one document.
-- Vehicles and job cards have their own lifecycle, are searched on their own
-  (e.g. by plate) and keep growing over the years, so they reference their
-  parent by id instead of being nested inside it.
-
-Djongo stores embedded values as plain dicts and needs every key present when
-saving. Money uses FloatField rounded to 3 places (fils), because Djongo can't
-read Decimal128 back from inside embedded documents.
-"""
-
 from datetime import datetime
 
 from django.conf import settings
@@ -35,7 +20,7 @@ class Address(models.Model):
 
 
 class PartLine(models.Model):
-    line_id = models.CharField(max_length=12)        # stable id used to remove a line
+    line_id = models.CharField(max_length=12)
     name = models.CharField(max_length=120)
     qty = models.IntegerField()
     unit_price = models.FloatField()
@@ -175,7 +160,6 @@ class JobCard(models.Model):
     closed_at = models.DateTimeField(null=True, blank=True)
     parts = models.ArrayField(model_container=PartLine, blank=True, default=list)
     labour = models.ArrayField(model_container=LabourLine, blank=True, default=list)
-    # Stays null until the job is closed.
     invoice = models.EmbeddedField(model_container=Invoice, null=True, blank=True)
 
     objects = models.DjongoManager()
@@ -245,8 +229,6 @@ class JobCard(models.Model):
 
     @classmethod
     def next_invoice_number(cls, year):
-        # The ORM can't filter on a field inside an embedded document, so this
-        # uses a raw Mongo query with dot notation.
         prefix = f'INV-{year}-'
         cursor = cls.objects.mongo_find(
             {'invoice.invoice_number': {'$regex': '^' + prefix}},

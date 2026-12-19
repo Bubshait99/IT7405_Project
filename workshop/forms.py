@@ -1,7 +1,3 @@
-# Djongo 1.3.6's form fields for EmbeddedField/ArrayField return model
-# instances, but saving only accepts dicts, so the ModelForms here leave those
-# fields out and build the dicts themselves.
-
 import uuid
 from datetime import datetime
 
@@ -35,7 +31,6 @@ class BootstrapMixin:
                 widget.attrs['class'] = widget.attrs.get('class', '') + ' is-invalid'
 
 
-# Shared with the admin, which edits these as JSON.
 def _require_number(row, key, cast, minimum, index, label):
     try:
         value = cast(row[key])
@@ -196,7 +191,6 @@ class VehicleForm(BootstrapMixin, forms.ModelForm):
         labels = {'plate_number': 'Plate number', 'mileage': 'Mileage (km)'}
 
     def clean_plate_number(self):
-        # So "12345 " and "12345" can't be saved as two different plates.
         return ' '.join(self.cleaned_data['plate_number'].upper().split())
 
     def clean_year(self):

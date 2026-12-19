@@ -5,7 +5,6 @@ register = template.Library()
 
 @register.simple_tag(takes_context=True)
 def url_replace(context, **kwargs):
-    # Keeps search/filter parameters when paginating: href="?{% url_replace page=3 %}"
     query = context['request'].GET.copy()
     for key, value in kwargs.items():
         query[key] = value

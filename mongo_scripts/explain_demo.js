@@ -1,13 +1,8 @@
-// explain("executionStats") before and after adding an index, for two queries
-// the app runs: plate search, and the job list filtered by status.
-// Run: mongosh garagedesk_db mongo_scripts/explain_demo.js
-// Safe to re-run: it drops the indexes it is about to create.
-
 db = db.getSiblingDB('garagedesk_db');
 
 function stageList(plan) {
   if (!plan) return [];
-  if (plan.queryPlan) plan = plan.queryPlan;            // slot-based engine format
+  if (plan.queryPlan) plan = plan.queryPlan;
   let out = [plan.stage + (plan.indexName ? '(' + plan.indexName + ')' : '')];
   if (plan.inputStage) out = out.concat(stageList(plan.inputStage));
   if (plan.inputStages) plan.inputStages.forEach(s => { out = out.concat(stageList(s)); });
@@ -28,7 +23,6 @@ function report(label, exp) {
 }
 
 function explainWarm(makeCursor) {
-  // Run once first so a cold cache or a just-built index doesn't skew the timing.
   makeCursor().toArray();
   return makeCursor().explain('executionStats');
 }
@@ -47,7 +41,6 @@ print('\n\n########## QUERY 1: db.workshop_vehicle.find({plate_number: ...}) ###
 const plate = db.workshop_vehicle.find({}, { plate_number: 1 }).sort({ id: 1 }).skip(12).limit(1).next().plate_number;
 print('plate searched: ' + plate);
 
-// Django already created this index from unique=True; drop it to get a real "before".
 dropIndexesOn('workshop_vehicle', { plate_number: 1 });
 
 report('Query 1 BEFORE index',

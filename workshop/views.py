@@ -29,7 +29,6 @@ def dashboard(request):
             'count': JobCard.objects.filter(status=value).count(),
         })
 
-    # Raw Mongo queries: the ORM can't filter or sum inside the embedded invoice.
     ready_to_close = JobCard.objects.mongo_count_documents(
         {'status': JobCard.COMPLETED, 'invoice': None})
     unpaid = list(JobCard.objects.mongo_aggregate([
@@ -104,7 +103,6 @@ def customer_delete(request, pk):
         messages.error(request, f'"{customer}" has invoiced job cards and cannot be deleted '
                                 f'(invoices must be kept for VAT records).')
         return redirect(customer)
-    # Children first, so each step is a plain delete on one collection.
     job_count = JobCard.objects.filter(vehicle__in=vehicle_ids).delete()[0] if vehicle_ids else 0
     Vehicle.objects.filter(id__in=vehicle_ids).delete()
     name = str(customer)
@@ -266,8 +264,6 @@ def _render_job_with_errors(request, job, part_form=None, labour_form=None, stat
 
 
 def _push_line(job, array, line):
-    # Filtering on status as well means the write is refused if the job was
-    # completed or cancelled in the meantime.
     result = JobCard.objects.mongo_update_one(
         {'id': job.pk, 'status': {'$nin': [JobCard.COMPLETED, JobCard.CANCELLED]}},
         {'$push': {array: line}},

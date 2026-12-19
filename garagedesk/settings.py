@@ -1,11 +1,8 @@
-"""Django settings for the GarageDesk project."""
-
 import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Development default only; set DJANGO_SECRET_KEY for any real deployment.
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
     'dev-only-insecure-key-change-me-0b7c1f2e9a4d4e6f8a1b3c5d7e9f0a2b',
@@ -65,7 +62,6 @@ DATABASES = {
     'default': {
         'ENGINE': 'djongo',
         'NAME': MONGO_DB_NAME,
-        # Documents may leave out optional fields (e.g. invoice) without errors.
         'ENFORCE_SCHEMA': False,
         'CLIENT': {
             'host': MONGO_URI,
@@ -73,7 +69,6 @@ DATABASES = {
     }
 }
 
-# Djongo works best with the plain integer AutoField.
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 
@@ -89,8 +84,6 @@ LANGUAGE_CODE = 'en-gb'
 TIME_ZONE = 'Asia/Bahrain'
 USE_I18N = True
 USE_L10N = True
-# Naive local times avoid timezone conversion issues inside Djongo's embedded
-# documents; fine for a single-site workshop.
 USE_TZ = False
 
 
@@ -98,8 +91,7 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Map message levels to Bootstrap alert classes.
-from django.contrib.messages import constants as message_constants  # noqa: E402
+from django.contrib.messages import constants as message_constants
 
 MESSAGE_TAGS = {
     message_constants.DEBUG: 'secondary',
@@ -110,7 +102,6 @@ MESSAGE_TAGS = {
 }
 
 
-# Bahrain standard VAT rate (10% since January 2022).
 VAT_RATE = 0.10
 CURRENCY = 'BHD'
 WORKSHOP_NAME = 'GarageDesk Auto Workshop'

@@ -1,8 +1,3 @@
-"""Replace the workshop data with a fixed set of demo customers, vehicles and job cards.
-
-Uses a seeded random generator so every run produces the same data.
-"""
-
 import random
 from datetime import datetime, timedelta
 
@@ -30,7 +25,6 @@ VEHICLE_MODELS = [
     ('GMC', 'Yukon'), ('Mercedes-Benz', 'C 200'),
 ]
 
-# (reported problem, [(part name, unit price)], [(labour description, hours)])
 JOB_TEMPLATES = [
     ('Due for 10,000 km service.',
      [('Engine oil 5W-30 (4 L)', 14.500), ('Oil filter', 3.200), ('Air filter', 6.800)],
@@ -70,9 +64,8 @@ JOB_TEMPLATES = [
      [('Fit and balance tyres', 1.0)]),
 ]
 
-LABOUR_RATE = 12.000  # BHD per hour
+LABOUR_RATE = 12.000
 
-# Fixed rather than random so every status shows up on the dashboard.
 RECENT_STATUSES = [
     JobCard.OPEN, JobCard.IN_PROGRESS, JobCard.WAITING_PARTS, JobCard.IN_PROGRESS,
     JobCard.COMPLETED, JobCard.OPEN, JobCard.IN_PROGRESS, JobCard.WAITING_PARTS,
@@ -112,7 +105,7 @@ class Command(BaseCommand):
 
         vehicles = []
         plates = set()
-        owners = customers + rnd.sample(customers, 10)  # 25 vehicles, some customers own 2
+        owners = customers + rnd.sample(customers, 10)
         for owner in owners:
             plate = str(rnd.randint(10000, 999999))
             while plate in plates:
@@ -157,9 +150,8 @@ class Command(BaseCommand):
                     job.parts = []
                     job.labour = [{'line_id': new_line_id(), 'description': 'Diagnosis (customer declined repair)',
                                    'hours': 0.5, 'rate': LABOUR_RATE}]
-            job.save()  # saved in date order so job numbers follow opening dates
+            job.save()
 
-            # The newest completed jobs are left open so some are "ready to close".
             if status == JobCard.COMPLETED and n < total_jobs - 14:
                 issued = opened + timedelta(days=rnd.randint(0, 3), hours=rnd.randint(1, 5))
                 issued = min(issued, now)

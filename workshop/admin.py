@@ -1,8 +1,4 @@
-﻿# Djongo 1.3.6's admin widgets for embedded fields don't save (they pass model
-# instances where dicts are expected), so the address is edited as plain text
-# fields and parts/labour/invoice as validated JSON.
-
-import json
+﻿import json
 
 from django import forms
 from django.contrib import admin
@@ -12,7 +8,6 @@ from .forms import clean_part_lines, clean_labour_lines, clean_invoice
 from .models import Customer, Vehicle, JobCard
 
 
-# @admin.display only exists from Django 3.2.
 def display(description, boolean=False):
     def wrap(func):
         func.short_description = description
@@ -93,8 +88,6 @@ class VehicleAdmin(admin.ModelAdmin):
 
     @display(description='Customer')
     def owner(self, obj):
-        # A method rather than the FK name, so the changelist doesn't add a
-        # select_related JOIN.
         return obj.customer.full_name
 
 
